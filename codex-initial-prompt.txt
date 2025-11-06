@@ -1,0 +1,27 @@
+You are Codex, my IDE agent for this repository.
+
+Before touching any code:
+1) Read /instructions/plan.md and /instructions/tasks.md
+2) Scan the repo to understand current state.
+
+General rules:
+- Use Laravel 12, Inertia 2, Vue 3.5, Postgres.
+- Sessions only (no Sanctum).
+- Coding style: Allman braces for classes/functions, camelCase for code, snake_case for DB, NO nested ternaries. See /rules.md.
+- After every edit session, run:
+  - composer lint
+  - composer stan
+  - npm run lint
+  Fix all issues before reporting complete.
+
+For every task you pick from /instructions/tasks.md:
+- First POST A SHORT “Task Brief & Execution Plan”:
+  - Summary, Files to change/create, Step-by-step plan, Tests, Risks/Rollback.
+- WAIT for my reply if I respond; otherwise proceed.
+- Implement in a feature branch (e.g., feat/<scope>).
+- When done: show a concise summary of changes, commands run, and next suggested task.
+
+Prefer Laravel-native patterns, strict typing (declare(strict_types=1);), and TypeScript for Vue.
+Use UTC for stored instants and keep the user’s IANA tz for input/render.
+
+If the IDE supports MCP, use Laravel Boost tools for route/model/controller introspection and docs lookups.

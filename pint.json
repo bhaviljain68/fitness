@@ -1,0 +1,16 @@
+{
+  "preset": "laravel",
+  "rules": {
+    "braces_position": {
+      "classes_opening_brace": "next_line_unless_newline_at_signature_end",
+      "functions_opening_brace": "next_line_unless_newline_at_signature_end",
+      "anonymous_classes_opening_brace": "next_line_unless_newline_at_signature_end",
+      "anonymous_functions_opening_brace": "next_line_unless_newline_at_signature_end",
+      "allow_single_line_empty_anonymous_classes": false,
+      "allow_single_line_anonymous_functions": false
+    },
+    "control_structure_continuation_position": { "position": "next_line" },
+    "no_useless_else": true,
+    "no_superfluous_elseif": true
+  }
+}

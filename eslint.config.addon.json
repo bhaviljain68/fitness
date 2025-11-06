@@ -1,0 +1,8 @@
+{
+  "extends": ["@vue/eslint-config-typescript", "eslint:recommended"],
+  "rules": {
+    "brace-style": ["error", "allman", { "allowSingleLine": true }],
+    "no-nested-ternary": "error",
+    "camelcase": ["error", { "properties": "never", "ignoreDestructuring": true }]
+  }
+}
