@@ -30,8 +30,8 @@ createInertiaApp({
 // This will set light / dark mode on page load...
 initializeTheme();
 
-// Register PWA Service Worker with auto updates
-registerSW({ immediate: true });
+// Register PWA Service Worker with auto updates and root scope so it controls the app
+registerSW({ immediate: true, scope: '/' });
 
 // Listen for notification action messages from Service Worker
 if ('serviceWorker' in navigator)

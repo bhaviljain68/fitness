@@ -1,14 +1,19 @@
-/* eslint-disable no-restricted-globals */
+ 
 /// <reference lib="WebWorker" />
 
 // Service Worker entry (VitePWA injectManifest)
 import { precacheAndRoute } from 'workbox-precaching';
+import { clientsClaim } from 'workbox-core';
 export {};
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<unknown> };
 
 // Required for injectManifest: this line is where Workbox injects the manifest
 precacheAndRoute(self.__WB_MANIFEST);
+
+// Activate new SW immediately and take control of uncontrolled clients
+self.skipWaiting();
+clientsClaim();
 
 self.addEventListener('push', (event: PushEvent) =>
 {
