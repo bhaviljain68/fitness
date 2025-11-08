@@ -22,7 +22,9 @@ const { success, error, info } = useToast()
 
 onMounted(async () =>
 {
-  enabled.value = await isSubscribed()
+  const sub = await isSubscribed()
+  console.log('[push] mounted: isSubscribed =', sub)
+  enabled.value = sub
 })
 
 async function handleEnable(): Promise<void>
@@ -31,16 +33,20 @@ async function handleEnable(): Promise<void>
   loading.value = true
   try
   {
+    console.log('[push] handleEnable: start')
     if (!isSupported())
     {
       error('Push is not supported in this browser')
+      console.warn('[push] not supported')
       return
     }
 
     const perm = await ensurePermission()
+    console.log('[push] permission =', perm)
     if (perm !== 'granted')
     {
       error('Notifications permission was not granted. Use the lock icon to allow, then click Enable again.')
+      console.warn('[push] permission not granted')
       return
     }
 
@@ -49,8 +55,10 @@ async function handleEnable(): Promise<void>
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 8000)),
     ])
     const ok = result === true
-    enabled.value = await isSubscribed()
-    if (ok && enabled.value) success('Push notifications enabled')
+    const sub = await isSubscribed()
+    enabled.value = sub
+    console.log('[push] subscribe ok =', ok, 'isSubscribed =', sub)
+    if (ok && sub) success('Push notifications enabled')
     else error('Failed to enable push notifications')
   }
   finally
@@ -65,7 +73,9 @@ async function handleDisable(): Promise<void>
   loading.value = true
   try
   {
+    console.log('[push] handleDisable: start')
     const ok = await unsubscribe()
+    console.log('[push] unsubscribe ok =', ok)
     if (ok)
     {
       enabled.value = false
@@ -84,31 +94,26 @@ async function handleTest(): Promise<void>
   try
   {
     const reg = await navigator.serviceWorker.ready
-    if ('showNotification' in reg)
+    console.log('[push] handleTest: ready, controller =', !!navigator.serviceWorker.controller)
+    const controller = navigator.serviceWorker.controller
+    if (controller)
     {
-      await reg.showNotification('Test Notification', {
-        body: 'This is a test notification from the app',
-        icon: '/favicon.png',
-        badge: '/favicon.png',
-        data: { url: '/dashboard' },
-        actions: [
-          { action: 'taken', title: 'Taken' },
-          { action: 'snooze', title: 'Snooze' },
-          { action: 'skip', title: 'Skip' },
-        ],
-      })
-      info('Test notification displayed')
+      controller.postMessage({ type: 'test-notification' })
+      info('Test notification requested')
       return
     }
-    const controller = navigator.serviceWorker.controller
-    controller?.postMessage({ type: 'test-notification' })
-    info('Test notification requested')
+    await reg.showNotification('Test Notification', {
+      body: 'This is a test notification from the app',
+      icon: '/favicon.png',
+      badge: '/favicon.png',
+      data: { url: '/dashboard' },
+    })
+    info('Test notification displayed (fallback)')
   }
   catch (e)
   {
     error('Failed to show test notification')
-     
-    console.error(e)
+    console.error('[push] handleTest error', e)
   }
 }
 </script>
