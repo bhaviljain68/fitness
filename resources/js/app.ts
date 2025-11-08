@@ -5,6 +5,8 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { initializeTheme } from './composables/useAppearance';
+import { registerSW } from 'virtual:pwa-register';
+import { useToast } from './composables/useToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -27,3 +29,34 @@ createInertiaApp({
 
 // This will set light / dark mode on page load...
 initializeTheme();
+
+// Register PWA Service Worker with auto updates
+registerSW({ immediate: true });
+
+// Listen for notification action messages from Service Worker
+if ('serviceWorker' in navigator)
+{
+    navigator.serviceWorker.addEventListener('message', (event) =>
+    {
+        const data = event.data as { type?: string; action?: string; data?: unknown } | undefined;
+        if (data?.type === 'notification-action')
+        {
+            const { info, success } = useToast();
+            switch (data.action)
+            {
+                case 'taken':
+                    success('Marked as taken');
+                    break;
+                case 'snooze':
+                    info('Snoozed');
+                    break;
+                case 'skip':
+                    info('Skipped');
+                    break;
+                default:
+                    info('Notification opened');
+                    break;
+            }
+        }
+    });
+}
