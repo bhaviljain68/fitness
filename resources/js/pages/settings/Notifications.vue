@@ -23,7 +23,7 @@ const { success, error, info } = useToast()
 onMounted(async () =>
 {
   const sub = await isSubscribed()
-  console.log('[push] mounted: isSubscribed =', sub)
+  console.log('[push] mounted: isSubscribed =', sub, 'controller =', !!navigator.serviceWorker.controller)
   enabled.value = sub
 })
 
@@ -93,16 +93,16 @@ async function handleTest(): Promise<void>
 {
   try
   {
-    const reg = await navigator.serviceWorker.ready
-    console.log('[push] handleTest: ready, controller =', !!navigator.serviceWorker.controller)
-    const controller = navigator.serviceWorker.controller
-    if (controller)
+    const reg = await navigator.serviceWorker.getRegistration()
+    console.log('[push] handleTest: registration =', !!reg, 'controller =', !!navigator.serviceWorker.controller)
+    if (reg?.active)
     {
-      controller.postMessage({ type: 'test-notification' })
-      info('Test notification requested')
+      reg.active.postMessage({ type: 'test-notification' })
+      info('Test notification requested (SW)')
       return
     }
-    await reg.showNotification('Test Notification', {
+    const ready = await navigator.serviceWorker.ready
+    await ready.showNotification('Test Notification', {
       body: 'This is a test notification from the app',
       icon: '/favicon.png',
       badge: '/favicon.png',

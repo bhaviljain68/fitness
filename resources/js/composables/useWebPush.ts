@@ -127,13 +127,14 @@ export function useWebPush()
                 return false
             }
 
-            console.log('[push] subscribe(): waiting for SW ready')
-            const registration = await Promise.race([
-                navigator.serviceWorker.ready,
-                new Promise<ServiceWorkerRegistration>((_, reject) =>
-                    setTimeout(() => reject(new Error('SW ready timeout')), 8000)),
-            ])
-            console.log('[push] subscribe(): SW ready, scope =', registration.scope)
+            // Prefer getRegistration to avoid waiting for controller
+            let registration = await navigator.serviceWorker.getRegistration()
+            if (!registration)
+            {
+                console.warn('[push] subscribe(): no registration from getRegistration(), waiting for ready...')
+                registration = await navigator.serviceWorker.ready
+            }
+            console.log('[push] subscribe(): registration scope =', registration?.scope)
 
             const vapidPublicKeyRaw = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? ''
             const vapidPublicKey = vapidPublicKeyRaw.trim()
@@ -181,7 +182,11 @@ export function useWebPush()
         {
             console.log('[push] unsubscribe(): start')
             if (!isSupported()) return false
-            const registration = await navigator.serviceWorker.ready
+            let registration = await navigator.serviceWorker.getRegistration()
+            if (!registration)
+            {
+                registration = await navigator.serviceWorker.ready
+            }
             const sub = await registration.pushManager.getSubscription()
             if (!sub)
             {
