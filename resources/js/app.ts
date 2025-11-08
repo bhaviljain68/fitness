@@ -31,16 +31,30 @@ createInertiaApp({
 initializeTheme();
 
 // Register PWA Service Worker with auto updates and root scope so it controls the app
-registerSW({
-    immediate: true,
-    scope: '/',
-    onRegistered(reg) {
-        console.log('[pwa] onRegistered:', reg?.scope);
-    },
-    onRegisterError(err) {
-        console.error('[pwa] onRegisterError:', err);
-    },
-});
+if (import.meta.env.DEV)
+{
+    // In dev (served by Herd), the plugin's dev SW endpoint lives on the Vite origin
+    // and cannot be registered on fitness.test. So register a minimal same‑origin SW.
+    if ('serviceWorker' in navigator)
+    {
+        navigator.serviceWorker.register('/sw-dev.js', { scope: '/' })
+            .then((reg) => console.log('[pwa] dev SW registered:', reg.scope))
+            .catch((err) => console.error('[pwa] dev SW register error:', err));
+    }
+}
+else
+{
+    registerSW({
+        immediate: true,
+        scope: '/',
+        onRegistered(reg) {
+            console.log('[pwa] onRegistered:', reg?.scope);
+        },
+        onRegisterError(err) {
+            console.error('[pwa] onRegisterError:', err);
+        },
+    });
+}
 
 // Remove noisy manual registration attempts: we already use any existing registration
 
