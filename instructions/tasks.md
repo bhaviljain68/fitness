@@ -3,42 +3,40 @@
 > **Before each task, post a short `Task Brief & Execution Plan` and wait for my thumbs-up if I respond.**
 
 ## 0. Initial repo scan
-- [ ] Read `composer.json`, `package.json`, `vite.config.*`, `tailwind.config.*`, `resources/js/app.*`, `routes/*`, `config/*`.
-- [ ] Confirm Laravel 12+, Inertia 2+, Vue 3.5+, Postgres connection.
-- [ ] Verify session-based auth (no Sanctum).
+- [x] Read `composer.json`, `package.json`, `vite.config.*`, `tailwind.config.*`, `resources/js/app.*`, `routes/*`, `config/*`.
+- [x] Confirm Laravel 12+, Inertia 2+, Vue 3.5+, Postgres connection.
+- [x] Verify session-based auth (no Sanctum).
 
 ## 1. Add core packages
 **Composer**
-- [ ] `composer require laravel-notification-channels/webpush`
-- [ ] `composer require laravel/horizon`
+- [x] `composer require laravel-notification-channels/webpush`
 - [ ] `php artisan vendor:publish --provider="NotificationChannels\WebPush\WebPushServiceProvider" --tag="migrations"`
 - [ ] `php artisan migrate`
 
 **NPM**
-- [ ] `npm i -D vite-plugin-pwa workbox-window`
-- [ ] `npm i vue-chartjs chart.js dexie date-fns date-fns-tz`
+- [x] `npm i -D vite-plugin-pwa workbox-window`
+- [x] `npm i vue-chartjs chart.js dexie date-fns date-fns-tz`
 
 ## 1.a Code Quality Tooling
-- [ ] Ensure `laravel/pint` is available; add **.pint.json** (see `rules.md`).
-- [ ] `composer require --dev larastan/larastan:^3.0`
-- [ ] Add **phpstan.neon** with Larastan + Carbon includes.
-- [ ] Add composer scripts: `"lint": "pint -v"`, `"stan": "phpstan analyse --level=max --configuration=phpstan.neon --memory-limit=2G"`.
-- [ ] ESLint: add `brace-style: allman`, `no-nested-ternary`, `camelcase` rule.
+- [x] Ensure `laravel/pint` is available; add **.pint.json** (see `rules.md`).
+- [x] `composer require --dev larastan/larastan:^3.0`
+- [x] Add **phpstan.neon** with Larastan + Carbon includes.
+- [x] Add composer scripts: `"lint": "pint -v"`, `"stan": "phpstan analyse --level=max --configuration=phpstan.neon --memory-limit=2G"`.
+- [x] ESLint: add `brace-style: allman`, `no-nested-ternary`, `camelcase` rule.
 
 ## 2. PWA bootstrap
-- [ ] Configure Vite PWA plugin (manifest + autoUpdate).
-- [ ] Register SW in `resources/js/app.ts`.
-- [ ] Workbox runtime caching: app-shell `staleWhileRevalidate`, API GET `networkFirst` (~30‑day cache).
+- [x] Configure Vite PWA plugin (manifest + autoUpdate).
+- [x] Register SW in `resources/js/app.ts`.
+- [x] Workbox runtime caching: app-shell `staleWhileRevalidate`, API GET `networkFirst` (~30‑day cache).
 
 ## 3. Web Push plumbing
-- [ ] Add `HasPushSubscriptions` trait to `User`; run migrations.
-- [ ] `/push/subscribe` endpoint to save subscription.
-- [ ] SW: handle `push` → `showNotification(...)`; `notificationclick` actions (`taken|snooze|skip`). No PII in payload.
+- [x] Add `HasPushSubscriptions` trait to `User`; run migrations.
+- [x] `/push/subscribe` endpoint to save subscription.
+- [x] SW: handle `push` → `showNotification(...)`; `notificationclick` actions (`taken|snooze|skip`). No PII in payload.
 - [ ] Request permission only after first reminder is created.
 
 ## 4. Scheduler + queues
 - [ ] Add cron: `* * * * * php artisan schedule:run >> /dev/null 2>&1`.
-- [ ] Install & configure Horizon; protect `/horizon` with auth.
 - [ ] Create `ReminderDispatchJob` and `RemindersKernel` service for due scanning.
 
 ## 5. Database migrations (UTC)
@@ -95,6 +93,6 @@
 - [ ] Tests (offline → online).
 
 ## Deliverable for each task
-- Short **Task Brief & Execution Plan** → approval (if I reply).  
-- Commits with clear messages, updated docs/tests.  
+- Short **Task Brief & Execution Plan** → approval (if I reply).
+- Commits with clear messages, updated docs/tests.
 - Demo GIF or screenshots where UI is affected.
