@@ -14,7 +14,8 @@
         "laravel/fortify": "^1.30",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
-        "laravel/wayfinder": "^0.1.9"
+        "laravel/wayfinder": "^0.1.9",
+        "laravel-notification-channels/webpush": "^10.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -49,6 +50,8 @@
             "npm install",
             "npm run build"
         ],
+        "lint": "pint -v",
+        "stan": "phpstan analyse --level=max --configuration=phpstan.neon --memory-limit=2G",
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"npm run dev\" --names='server,queue,vite'"
