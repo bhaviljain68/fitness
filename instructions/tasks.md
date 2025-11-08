@@ -36,8 +36,8 @@
 - [ ] Request permission only after first reminder is created.
 
 ## 4. Scheduler + queues
-- [ ] Add cron: `* * * * * php artisan schedule:run >> /dev/null 2>&1`.
-- [ ] Create `ReminderDispatchJob` and `RemindersKernel` service for due scanning.
+- [x] Add cron: `* * * * * php artisan schedule:run >> /dev/null 2>&1`. (documented in production_steps.md; added `schedule:work` to dev script)
+- [x] Create `ReminderDispatchJob` and `RemindersKernel` service for due scanning.
 
 ## 5. Database migrations (UTC)
 - [ ] Users: add `tz` (`Asia/Kolkata` default).
