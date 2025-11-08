@@ -90,3 +90,24 @@ self.addEventListener('notificationclick', (event: NotificationEvent) =>
         }
     })());
 });
+
+// Optional: allow the app to request a test notification via postMessage
+self.addEventListener('message', (event: ExtendableMessageEvent) =>
+{
+    const data = event.data as { type?: string } | undefined;
+    if (!data) return;
+    if (data.type === 'test-notification')
+    {
+        event.waitUntil(self.registration.showNotification('Test Notification', {
+            body: 'This is a test notification from the app',
+            icon: '/favicon.png',
+            badge: '/favicon.png',
+            data: { url: '/dashboard' },
+            actions: [
+                { action: 'taken', title: 'Taken' },
+                { action: 'snooze', title: 'Snooze' },
+                { action: 'skip', title: 'Skip' },
+            ],
+        }));
+    }
+});

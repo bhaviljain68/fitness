@@ -44,8 +44,12 @@ async function handleEnable(): Promise<void>
       return
     }
 
-    const ok = await subscribe()
-    enabled.value = ok
+    const result = await Promise.race([
+      subscribe(),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 8000)),
+    ])
+    const ok = result === true
+    enabled.value = await isSubscribed()
     if (ok) success('Push notifications enabled')
     else error('Failed to enable push notifications')
   }
@@ -80,18 +84,25 @@ async function handleTest(): Promise<void>
   try
   {
     const reg = await navigator.serviceWorker.ready
-    await reg.showNotification('Test Notification', {
-      body: 'This is a test notification from the app',
-      icon: '/favicon.png',
-      badge: '/favicon.png',
-      data: { url: '/dashboard' },
-      actions: [
-        { action: 'taken', title: 'Taken' },
-        { action: 'snooze', title: 'Snooze' },
-        { action: 'skip', title: 'Skip' },
-      ],
-    })
-    info('Test notification displayed')
+    if ('showNotification' in reg)
+    {
+      await reg.showNotification('Test Notification', {
+        body: 'This is a test notification from the app',
+        icon: '/favicon.png',
+        badge: '/favicon.png',
+        data: { url: '/dashboard' },
+        actions: [
+          { action: 'taken', title: 'Taken' },
+          { action: 'snooze', title: 'Snooze' },
+          { action: 'skip', title: 'Skip' },
+        ],
+      })
+      info('Test notification displayed')
+      return
+    }
+    const controller = navigator.serviceWorker.controller
+    controller?.postMessage({ type: 'test-notification' })
+    info('Test notification requested')
   }
   catch (e)
   {
