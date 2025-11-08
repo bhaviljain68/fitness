@@ -7,7 +7,4 @@ parameters:
     paths:
         - app
         - database
-    checkGenericClassInNonGenericObjectType: true
-    checkMissingIterableValueType: true
     reportUnmatchedIgnoredErrors: true
-    inferPrivatePropertyTypeFromConstructor: true

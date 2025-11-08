@@ -3,7 +3,8 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-test('password update page is displayed', function () {
+test('password update page is displayed', function ()
+{
     $user = User::factory()->create();
 
     $response = $this
@@ -13,7 +14,8 @@ test('password update page is displayed', function () {
     $response->assertStatus(200);
 });
 
-test('password can be updated', function () {
+test('password can be updated', function ()
+{
     $user = User::factory()->create();
 
     $response = $this
@@ -32,7 +34,8 @@ test('password can be updated', function () {
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
 });
 
-test('correct password must be provided to update password', function () {
+test('correct password must be provided to update password', function ()
+{
     $user = User::factory()->create();
 
     $response = $this

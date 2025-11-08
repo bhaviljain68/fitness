@@ -24,4 +24,4 @@ For every task you pick from /instructions/tasks.md:
 Prefer Laravel-native patterns, strict typing (declare(strict_types=1);), and TypeScript for Vue.
 Use UTC for stored instants and keep the user’s IANA tz for input/render.
 
-If the IDE supports MCP, use Laravel Boost tools for route/model/controller introspection and docs lookups.
+Always ensure to look up the latest docs for any of the technologies we are using

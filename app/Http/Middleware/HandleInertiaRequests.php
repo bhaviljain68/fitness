@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use Illuminate\Foundation\Inspiring;
@@ -36,12 +38,22 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $random = Inspiring::quotes()->random();
+        $quote = is_string($random) ? $random : '';
+        $pos = strpos($quote, '-');
+        if ($pos !== false) {
+            $message = trim(substr($quote, 0, $pos));
+            $author = trim(substr($quote, $pos + 1));
+        }
+        else {
+            $message = trim($quote);
+            $author = '';
+        }
 
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
+            'quote' => ['message' => $message, 'author' => $author],
             'auth' => [
                 'user' => $request->user(),
             ],
