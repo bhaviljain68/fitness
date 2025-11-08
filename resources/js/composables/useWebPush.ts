@@ -97,7 +97,11 @@ export function useWebPush()
     async function isSubscribed(): Promise<boolean>
     {
         if (!isSupported()) return false
-        const reg = await navigator.serviceWorker.ready
+        const reg = await getAnyRegistration()
+        if (!reg) {
+            console.warn('[push] isSubscribed(): no registration found')
+            return false
+        }
         const sub = await reg.pushManager.getSubscription()
         return !!sub
     }

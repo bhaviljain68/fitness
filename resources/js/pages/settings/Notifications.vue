@@ -56,7 +56,13 @@ async function handleEnable(): Promise<void>
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 8000)),
     ])
     const ok = result === true
-    const sub = await isSubscribed()
+    let sub = false
+    try {
+      sub = await isSubscribed()
+    } catch (e) {
+      console.warn('[push] isSubscribed threw; assuming subscribed since server OK', e)
+      sub = ok
+    }
     enabled.value = sub
     console.log('[push] subscribe ok =', ok, 'isSubscribed =', sub)
     if (ok && sub) success('Push notifications enabled')
