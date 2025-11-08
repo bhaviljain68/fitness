@@ -42,35 +42,7 @@ registerSW({
     },
 });
 
-// Fallback: ensure a registration exists even if helper fails (path differences)
-if ('serviceWorker' in navigator)
-{
-    setTimeout(async () =>
-    {
-        const existing = await navigator.serviceWorker.getRegistration();
-        if (!existing)
-        {
-            try
-            {
-                // Try common output path first (vite build emits in /build)
-                const reg = await navigator.serviceWorker.register('/build/sw.mjs', { scope: '/' });
-                console.log('[pwa] manual register /build/sw.mjs ok:', reg.scope);
-            }
-            catch (e1)
-            {
-                try
-                {
-                    const reg2 = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-                    console.log('[pwa] manual register /sw.js ok:', reg2.scope);
-                }
-                catch (e2)
-                {
-                    console.error('[pwa] manual register failed', e1, e2);
-                }
-            }
-        }
-    }, 500);
-}
+// Remove noisy manual registration attempts: we already use any existing registration
 
 // Listen for notification action messages from Service Worker
 if ('serviceWorker' in navigator)
