@@ -11,7 +11,7 @@
 **Composer**
 - [x] `composer require laravel-notification-channels/webpush`
 - [x] `php artisan vendor:publish --provider="NotificationChannels\WebPush\WebPushServiceProvider" --tag="migrations"`
-- [ ] `php artisan migrate`
+ - [x] `php artisan migrate`
 
 **NPM**
 - [x] `npm i -D vite-plugin-pwa workbox-window`

@@ -1,10 +1,14 @@
- 
+/* eslint-disable no-restricted-globals */
 /// <reference lib="WebWorker" />
 
 // Service Worker entry (VitePWA injectManifest)
+import { precacheAndRoute } from 'workbox-precaching';
 export {};
 
-declare const self: ServiceWorkerGlobalScope;
+declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<unknown> };
+
+// Required for injectManifest: this line is where Workbox injects the manifest
+precacheAndRoute(self.__WB_MANIFEST);
 
 self.addEventListener('push', (event: PushEvent) =>
 {
@@ -81,4 +85,3 @@ self.addEventListener('notificationclick', (event: NotificationEvent) =>
         }
     })());
 });
-
