@@ -19,7 +19,7 @@ Route::get('dashboard', function ()
 
 require __DIR__.'/settings.php';
 
-Route::middleware(['auth', 'verified'])->group(function ()
+Route::middleware(['auth'])->group(function ()
 {
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])
         ->name('push.subscribe');

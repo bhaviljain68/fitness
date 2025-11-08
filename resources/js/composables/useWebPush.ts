@@ -47,6 +47,7 @@ async function postJson(url: string, body: unknown): Promise<Response>
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             ...(csrf ? { 'X-XSRF-TOKEN': csrf, 'X-CSRF-TOKEN': csrf } : {}),
         },
@@ -62,6 +63,7 @@ async function deleteJson(url: string, body: unknown): Promise<Response>
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             ...(csrf ? { 'X-XSRF-TOKEN': csrf, 'X-CSRF-TOKEN': csrf } : {}),
         },
@@ -111,6 +113,7 @@ export function useWebPush()
     {
         try
         {
+            console.log('[push] subscribe(): start')
             if (!isSupported())
             {
                 console.warn('Push not supported in this browser/context')
@@ -118,12 +121,19 @@ export function useWebPush()
             }
 
             const permission = await ensurePermission()
+            console.log('[push] subscribe(): permission =', permission)
             if (permission !== 'granted')
             {
                 return false
             }
 
-            const registration = await navigator.serviceWorker.ready
+            console.log('[push] subscribe(): waiting for SW ready')
+            const registration = await Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise<ServiceWorkerRegistration>((_, reject) =>
+                    setTimeout(() => reject(new Error('SW ready timeout')), 8000)),
+            ])
+            console.log('[push] subscribe(): SW ready, scope =', registration.scope)
 
             const vapidPublicKeyRaw = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? ''
             const vapidPublicKey = vapidPublicKeyRaw.trim()
@@ -132,14 +142,18 @@ export function useWebPush()
                 console.warn('VAPID public key missing (VITE_VAPID_PUBLIC_KEY)')
                 return false
             }
+            console.log('[push] subscribe(): VAPID key length =', vapidPublicKey.length)
 
+            console.log('[push] subscribe(): calling pushManager.subscribe')
             const sub = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey: base64UrlToUint8Array(vapidPublicKey),
             })
+            console.log('[push] subscribe(): pushManager.subscribe OK')
 
             const json = sub.toJSON() as PushSubscriptionJSON
 
+            console.log('[push] subscribe(): POST /push/subscribe')
             const res = await postJson('/push/subscribe', {
                 endpoint: json.endpoint,
                 keys: json.keys,
@@ -151,6 +165,7 @@ export function useWebPush()
                 console.error('Subscribe failed:', res.status, text)
                 return false
             }
+            console.log('[push] subscribe(): server OK')
             return true
         }
         catch (e)
@@ -164,17 +179,20 @@ export function useWebPush()
     {
         try
         {
+            console.log('[push] unsubscribe(): start')
             if (!isSupported()) return false
             const registration = await navigator.serviceWorker.ready
             const sub = await registration.pushManager.getSubscription()
             if (!sub)
             {
+                console.log('[push] unsubscribe(): no active subscription')
                 return true
             }
 
             const json = sub.toJSON() as PushSubscriptionJSON
             await sub.unsubscribe()
 
+            console.log('[push] unsubscribe(): DELETE /push/unsubscribe')
             const res = await deleteJson('/push/unsubscribe', { endpoint: json.endpoint })
             return res.ok
         }
