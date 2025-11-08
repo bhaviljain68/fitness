@@ -62,6 +62,19 @@ async function deleteJson(url: string, body: unknown): Promise<Response>
 
 export function useWebPush()
 {
+    function isSupported(): boolean
+    {
+        return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
+    }
+
+    async function isSubscribed(): Promise<boolean>
+    {
+        if (!isSupported()) return false
+        const reg = await navigator.serviceWorker.ready
+        const sub = await reg.pushManager.getSubscription()
+        return !!sub
+    }
+
     async function ensurePermission(): Promise<NotificationPermission>
     {
         if (!('Notification' in window))
@@ -69,77 +82,93 @@ export function useWebPush()
             return 'denied'
         }
 
-        if (Notification.permission === 'default')
+        if (Notification.permission !== 'granted')
         {
-            return await Notification.requestPermission()
+            try
+            {
+                return await Notification.requestPermission()
+            }
+            catch
+            {
+                return Notification.permission
+            }
         }
 
-        return Notification.permission
+        return 'granted'
     }
 
     async function subscribe(): Promise<boolean>
     {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window))
+        try
         {
+            if (!isSupported())
+            {
+                console.warn('Push not supported in this browser/context')
+                return false
+            }
+
+            const permission = await ensurePermission()
+            if (permission !== 'granted')
+            {
+                return false
+            }
+
+            const registration = await navigator.serviceWorker.ready
+
+            const vapidPublicKeyRaw = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? ''
+            const vapidPublicKey = vapidPublicKeyRaw.trim()
+            if (!vapidPublicKey)
+            {
+                console.warn('VAPID public key missing (VITE_VAPID_PUBLIC_KEY)')
+                return false
+            }
+
+            const sub = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: base64UrlToUint8Array(vapidPublicKey),
+            })
+
+            const json = sub.toJSON() as PushSubscriptionJSON
+
+            const res = await postJson('/push/subscribe', {
+                endpoint: json.endpoint,
+                keys: json.keys,
+                content_encoding: (json as any).contentEncoding ?? 'aesgcm',
+            })
+
+            return res.ok
+        }
+        catch (e)
+        {
+            console.error('Subscribe failed', e)
             return false
         }
-
-        const permission = await ensurePermission()
-        if (permission !== 'granted')
-        {
-            return false
-        }
-
-        const registration = await navigator.serviceWorker.ready
-
-        const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
-        if (!vapidPublicKey)
-        {
-            console.warn('VAPID public key missing (VITE_VAPID_PUBLIC_KEY)')
-            return false
-        }
-
-        const sub = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: base64UrlToUint8Array(vapidPublicKey),
-        })
-
-        const json = sub.toJSON() as PushSubscriptionJSON
-
-        const res = await postJson('/push/subscribe', {
-            endpoint: json.endpoint,
-            keys: json.keys,
-            content_encoding: (json as any).contentEncoding ?? 'aesgcm',
-        })
-
-        return res.ok
     }
 
     async function unsubscribe(): Promise<boolean>
     {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window))
+        try
         {
+            if (!isSupported()) return false
+            const registration = await navigator.serviceWorker.ready
+            const sub = await registration.pushManager.getSubscription()
+            if (!sub)
+            {
+                return true
+            }
+
+            const json = sub.toJSON() as PushSubscriptionJSON
+            await sub.unsubscribe()
+
+            const res = await deleteJson('/push/unsubscribe', { endpoint: json.endpoint })
+            return res.ok
+        }
+        catch (e)
+        {
+            console.error('Unsubscribe failed', e)
             return false
         }
-
-        const registration = await navigator.serviceWorker.ready
-        const sub = await registration.pushManager.getSubscription()
-        if (!sub)
-        {
-            return true
-        }
-
-        const json = sub.toJSON() as PushSubscriptionJSON
-
-        await sub.unsubscribe()
-
-        const res = await deleteJson('/push/unsubscribe', {
-            endpoint: json.endpoint,
-        })
-
-        return res.ok
     }
 
-    return { subscribe, unsubscribe, ensurePermission }
+    return { subscribe, unsubscribe, ensurePermission, isSupported, isSubscribed }
 }
-
