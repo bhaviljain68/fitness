@@ -74,6 +74,21 @@ async function deleteJson(url: string, body: unknown): Promise<Response>
 
 export function useWebPush()
 {
+    async function getAnyRegistration(): Promise<ServiceWorkerRegistration | null>
+    {
+        // Try exact match first
+        const direct = await navigator.serviceWorker.getRegistration().catch(() => null)
+        if (direct) return direct
+        // Then try any existing registration (e.g., scoped at /build/)
+        const regs = await navigator.serviceWorker.getRegistrations().catch(() => [])
+        if (regs.length > 0)
+        {
+            // Prefer one controlling something (has active)
+            const active = regs.find((r) => !!r.active) || regs[0]
+            return active
+        }
+        return null
+    }
     function isSupported(): boolean
     {
         return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
@@ -127,11 +142,11 @@ export function useWebPush()
                 return false
             }
 
-            // Prefer getRegistration to avoid waiting for controller
-            let registration = await navigator.serviceWorker.getRegistration()
+            // Prefer existing registration even if scope is /build/
+            let registration = await getAnyRegistration()
             if (!registration)
             {
-                console.warn('[push] subscribe(): no registration from getRegistration(), waiting for ready...')
+                console.warn('[push] subscribe(): no registration available; waiting for ready...')
                 registration = await navigator.serviceWorker.ready
             }
             console.log('[push] subscribe(): registration scope =', registration?.scope)
@@ -182,7 +197,7 @@ export function useWebPush()
         {
             console.log('[push] unsubscribe(): start')
             if (!isSupported()) return false
-            let registration = await navigator.serviceWorker.getRegistration()
+            let registration = await getAnyRegistration()
             if (!registration)
             {
                 registration = await navigator.serviceWorker.ready
