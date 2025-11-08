@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Measurement extends Model
 {
+    /** @use HasFactory<\Database\Factories\MeasurementFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -46,9 +48,11 @@ class Measurement extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<\App\Models\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 }
-
