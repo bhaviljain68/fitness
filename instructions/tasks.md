@@ -40,12 +40,12 @@
 - [x] Create `ReminderDispatchJob` and `RemindersKernel` service for due scanning.
 
 ## 5. Database migrations (UTC)
-- [ ] Users: add `tz` (`Asia/Kolkata` default).
-- [ ] Labs: `lab_params`, `lab_panels`, `lab_panel_params`, `lab_runs`, `lab_values`.
-- [ ] Measurements: `measurements` (incl. photos ≤10MB).
-- [ ] Nutrition/Meds: `items`, `schedules`, `instances`, `logs`.
-- [ ] Workouts: `exercises`, `session_templates`, `session_template_items`, `plan_assignments`, `session_instances`, `set_logs`.
-- [ ] Diet: `meal_templates`, `meal_week_templates`, `meal_week_items`, `meal_instances`, `meal_logs`.
+- [x] Users: add `tz` (`Asia/Kolkata` default).
+- [x] Labs: `lab_params`, `lab_panels`, `lab_panel_params`, `lab_runs`, `lab_values`.
+- [x] Measurements: `measurements` (incl. photos ≤10MB).
+- [x] Nutrition/Meds: `items`, `schedules`, `instances`, `logs`.
+- [x] Workouts: `exercises`, `session_templates`, `session_template_items`, `plan_assignments`, `session_instances`, `set_logs`.
+- [x] Diet: `meal_templates`, `meal_week_templates`, `meal_week_items`, `meal_instances`, `meal_logs`.
 
 ## 6. Seeders
 - [ ] `exercises` (exhaustive; categories/equipment/unilateral/rest_s).
