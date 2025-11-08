@@ -40,17 +40,17 @@ async function handleEnable(): Promise<void>
     const perm = await ensurePermission()
     if (perm !== 'granted')
     {
-      error('Notifications permission was not granted. Use the lock icon to allow.')
+      error('Notifications permission was not granted. Use the lock icon to allow, then click Enable again.')
       return
     }
 
-    const result = await Promise.race([
+    const result = await Promise.race<Promise<boolean> | Promise<boolean>>([
       subscribe(),
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 8000)),
     ])
     const ok = result === true
     enabled.value = await isSubscribed()
-    if (ok) success('Push notifications enabled')
+    if (ok && enabled.value) success('Push notifications enabled')
     else error('Failed to enable push notifications')
   }
   finally

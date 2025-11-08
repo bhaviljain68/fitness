@@ -32,14 +32,23 @@ function getCookie(name: string): string | null
     return match ? decodeURIComponent(match[1]) : null
 }
 
+function getCsrfToken(): string | null
+{
+    const cookie = getCookie('XSRF-TOKEN')
+    if (cookie) return cookie
+    const meta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null
+    return meta?.content ?? null
+}
+
 async function postJson(url: string, body: unknown): Promise<Response>
 {
-    const csrf = getCookie('XSRF-TOKEN')
+    const csrf = getCsrfToken()
     return fetch(url, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            ...(csrf ? { 'X-XSRF-TOKEN': csrf } : {}),
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(csrf ? { 'X-XSRF-TOKEN': csrf, 'X-CSRF-TOKEN': csrf } : {}),
         },
         credentials: 'same-origin',
         body: JSON.stringify(body),
@@ -48,12 +57,13 @@ async function postJson(url: string, body: unknown): Promise<Response>
 
 async function deleteJson(url: string, body: unknown): Promise<Response>
 {
-    const csrf = getCookie('XSRF-TOKEN')
+    const csrf = getCsrfToken()
     return fetch(url, {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
-            ...(csrf ? { 'X-XSRF-TOKEN': csrf } : {}),
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(csrf ? { 'X-XSRF-TOKEN': csrf, 'X-CSRF-TOKEN': csrf } : {}),
         },
         credentials: 'same-origin',
         body: JSON.stringify(body),
@@ -135,8 +145,13 @@ export function useWebPush()
                 keys: json.keys,
                 content_encoding: (json as any).contentEncoding ?? 'aesgcm',
             })
-
-            return res.ok
+            if (!res.ok)
+            {
+                const text = await res.text().catch(() => '')
+                console.error('Subscribe failed:', res.status, text)
+                return false
+            }
+            return true
         }
         catch (e)
         {
