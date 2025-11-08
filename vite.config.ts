@@ -29,6 +29,10 @@ export default defineConfig({
             strategies: 'injectManifest',
             srcDir: 'resources/js',
             filename: 'sw.ts',
+            devOptions: {
+                enabled: true,
+                type: 'module',
+            },
             manifest: {
                 name: 'Health PWA',
                 short_name: 'Health',

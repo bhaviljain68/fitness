@@ -10,7 +10,7 @@
 ## 1. Add core packages
 **Composer**
 - [x] `composer require laravel-notification-channels/webpush`
-- [ ] `php artisan vendor:publish --provider="NotificationChannels\WebPush\WebPushServiceProvider" --tag="migrations"`
+- [x] `php artisan vendor:publish --provider="NotificationChannels\WebPush\WebPushServiceProvider" --tag="migrations"`
 - [ ] `php artisan migrate`
 
 **NPM**
