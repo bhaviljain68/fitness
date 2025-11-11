@@ -3,6 +3,10 @@ import { Head } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import HeadingSmall from '@/components/HeadingSmall.vue'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
+import InputError from '@/components/InputError.vue'
 import { Form } from '@inertiajs/vue3'
 import { index, store } from '@/routes/labs'
 
@@ -24,31 +28,28 @@ const nowLocal = new Date()
       <HeadingSmall title="Add Lab Run" description="Record a new lab run" />
     </div>
 
-    <div class="rounded-lg border p-4 max-w-lg">
+    <div class="rounded-lg border p-4 max-w-lg space-y-4">
       <Form
         v-bind="{ ...store.form(), action: store().url, method: store().method }"
         #default="{ errors, processing }"
       >
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium mb-1">Panel (optional)</label>
-            <select name="lab_panel_id" class="w-full border rounded px-3 py-2">
-              <option :value="''">— None —</option>
-              <option v-for="p in panels" :key="p.id" :value="p.id">{{ p.name }}</option>
-            </select>
-            <div class="text-xs text-red-600 mt-1" v-if="errors.lab_panel_id">{{ errors.lab_panel_id }}</div>
+            <Label for="lab_panel_id">Panel (optional)</Label>
+            <Select name="lab_panel_id" :options="panels.map(p => ({ value: p.id, label: p.name }))" placeholder="— None —" />
+            <InputError class="mt-1" :message="errors.lab_panel_id" />
           </div>
 
           <div>
-            <label class="block text-sm font-medium mb-1">Provider (optional)</label>
-            <input type="text" name="provider" class="w-full border rounded px-3 py-2" />
-            <div class="text-xs text-red-600 mt-1" v-if="errors.provider">{{ errors.provider }}</div>
+            <Label for="provider">Provider (optional)</Label>
+            <Input name="provider" type="text" />
+            <InputError class="mt-1" :message="errors.provider" />
           </div>
 
           <div>
-            <label class="block text-sm font-medium mb-1">Run At (local)</label>
-            <input type="datetime-local" :value="nowLocal" name="run_at_local" class="w-full border rounded px-3 py-2" />
-            <div class="text-xs text-red-600 mt-1" v-if="errors.run_at_local">{{ errors.run_at_local }}</div>
+            <Label for="run_at_local">Run At (local)</Label>
+            <Input name="run_at_local" type="datetime-local" :default-value="nowLocal" />
+            <InputError class="mt-1" :message="errors.run_at_local" />
           </div>
 
           <div class="flex items-center gap-3">
