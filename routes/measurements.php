@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::middleware(['auth', 'verified'])->group(function ()
+{
+    Route::get('/measurements', function ()
+    {
+        return Inertia::render('measurements/Index');
+    })->name('measurements.index');
+});

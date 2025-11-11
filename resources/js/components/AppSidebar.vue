@@ -12,17 +12,23 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as labsIndex } from '@/routes/labs';
+import { index as measurementsIndex } from '@/routes/measurements';
+import { index as nutritionIndex } from '@/routes/nutrition';
+import { index as mealsIndex } from '@/routes/meals';
+import { index as workoutsIndex } from '@/routes/workouts';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import { BookOpen, Folder, LayoutGrid } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Labs', href: labsIndex(), icon: LayoutGrid },
+    { title: 'Measurements', href: measurementsIndex(), icon: LayoutGrid },
+    { title: 'Nutrition', href: nutritionIndex(), icon: LayoutGrid },
+    { title: 'Diet/Meals', href: mealsIndex(), icon: LayoutGrid },
+    { title: 'Workouts', href: workoutsIndex(), icon: LayoutGrid },
 ];
 
 const footerNavItems: NavItem[] = [
