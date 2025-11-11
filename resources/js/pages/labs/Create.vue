@@ -66,7 +66,7 @@ const nowLocal = new Date()
                     selectedPanelId.value = data.id
                   }
                 } catch (e) { console.error('[labs] create panel failed', e) }
-              }"
+              }
             />
             <InputError class="mt-1" :message="errors.lab_panel_id" />
           </div>
