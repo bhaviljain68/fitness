@@ -58,7 +58,7 @@ function selectValue(val: string | number | null) {
           type="button"
           class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow]
                  hover:bg-accent hover:text-accent-foreground
-                 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] dark:bg-input/30"
           :aria-invalid="required && !modelValue ? 'true' : undefined"
         >
           <span class="truncate">{{ selectedLabel }}</span>
@@ -68,7 +68,7 @@ function selectValue(val: string | number | null) {
       <DropdownMenuContent class="w-(--reka-dropdown-menu-trigger-width) min-w-56 p-1">
         <div class="flex items-center gap-2 p-1">
           <Search class="h-4 w-4 opacity-60" />
-          <Input v-model="q" class="h-7" placeholder="Search..." />
+          <Input v-model="q" class="h-7" placeholder="Search..." @keydown.stop @keyup.stop @keypress.stop />
         </div>
         <DropdownMenuItem
           v-for="opt in filtered"
@@ -83,4 +83,3 @@ function selectValue(val: string | number | null) {
     </DropdownMenu>
   </div>
 </template>
-
