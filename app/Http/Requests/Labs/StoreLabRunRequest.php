@@ -32,7 +32,7 @@ class StoreLabRunRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'lab_panel_id' => ['nullable', 'integer', 'exists:lab_panels,id'],
+            'lab_panel_id' => ['required', 'integer', 'exists:lab_panels,id'],
             'provider' => ['nullable', 'string', 'max:255'],
             'run_at_local' => ['required', 'date'],
         ];
