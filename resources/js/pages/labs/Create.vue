@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
+import { ref } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import HeadingSmall from '@/components/HeadingSmall.vue'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,9 @@ import { index, store } from '@/routes/labs'
 
 type Panel = { id: number; name: string }
 
-defineProps<{ panels: Panel[] }>()
+const props = defineProps<{ panels: Panel[] }>()
+const localPanels = ref<Panel[]>([...props.panels])
+const selectedPanelId = ref<number | null>(null)
 
 const nowLocal = new Date()
   .toISOString()
@@ -23,6 +26,12 @@ const nowLocal = new Date()
 <template>
   <AppLayout>
     <Head title="Add Lab Run" />
+
+    <div class="mb-4">
+      <Link :href="index().url">
+        <Button variant="ghost">Back</Button>
+      </Link>
+    </div>
 
     <div class="flex items-center mb-4">
       <HeadingSmall title="Add Lab Run" description="Record a new lab run" />
@@ -38,11 +47,26 @@ const nowLocal = new Date()
             <Label for="lab_panel_id">Panel</Label>
             <SearchSelectOrAdd
               name="lab_panel_id"
-              :options="panels.map(p => ({ value: p.id, label: p.name }))"
+              v-model="selectedPanelId"
+              :options="localPanels.map(p => ({ value: p.id, label: p.name }))"
               placeholder="Search panels..."
               add-label="Create"
               required
-              @add="(q) => console.log('[labs] create panel requested:', q)"
+              @add="async (q) => {
+                try {
+                  const token = (document.querySelector('meta[name=csrf-token]') as HTMLMetaElement)?.content
+                  const res = await fetch('/labs/panels', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token ?? '' },
+                    body: JSON.stringify({ name: q }),
+                  })
+                  if (res.ok) {
+                    const data = await res.json()
+                    localPanels.value.push({ id: data.id, name: data.name })
+                    selectedPanelId.value = data.id
+                  }
+                } catch (e) { console.error('[labs] create panel failed', e) }
+              }"
             />
             <InputError class="mt-1" :message="errors.lab_panel_id" />
           </div>

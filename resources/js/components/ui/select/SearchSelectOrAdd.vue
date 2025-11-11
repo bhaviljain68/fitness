@@ -52,6 +52,10 @@ function selectValue(val: string | number | null) {
 }
 </script>
 
+<script lang="ts">
+export default {}
+</script>
+
 <template>
   <div :class="cn('relative', props.class)">
     <input v-if="name" type="hidden" :name="name" :value="modelValue ?? ''" :required="required">
@@ -71,7 +75,7 @@ function selectValue(val: string | number | null) {
       <DropdownMenuContent class="w-(--reka-dropdown-menu-trigger-width) min-w-56 p-1">
         <div class="flex items-center gap-2 p-1">
           <Search class="h-4 w-4 opacity-60" />
-          <Input v-model="q" class="h-7" placeholder="Search..." />
+          <Input v-model="q" class="h-7" placeholder="Search..." @keydown.stop @keyup.stop @keypress.stop />
         </div>
         <DropdownMenuItem
           v-for="opt in filtered"
@@ -84,8 +88,8 @@ function selectValue(val: string | number | null) {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
+          v-if="q.trim() && !props.options.some(o => o.label.toLowerCase() === q.trim().toLowerCase())"
           class="cursor-pointer text-primary"
-          :disabled="!q.trim()"
           @click="$emit('add', q.trim())"
         >
           <Plus class="mr-2 h-4 w-4" /> {{ addLabel ?? 'Create' }} "{{ q }}"
@@ -94,4 +98,3 @@ function selectValue(val: string | number | null) {
     </DropdownMenu>
   </div>
 </template>
-
