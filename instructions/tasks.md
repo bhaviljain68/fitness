@@ -53,7 +53,10 @@
 - [ ] Dev seeds for Plan A/B.
 
 ## 7. Feature: Labs
-- [ ] Runs list, Run detail (values + flags + pdf), Add run, Trends (vue-chartjs).
+- [x] Runs list
+- [x] Add run (panel required + create/search in-place)
+- [ ] Run detail (values + flags + pdf)
+- [ ] Trends (vue-chartjs)
 - [ ] Tests: CRUD, flagging, chart API.
 
 ## 8. Feature: Measurements
