@@ -65,7 +65,7 @@ export default {}
           type="button"
           class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow]
                  hover:bg-accent hover:text-accent-foreground
-                 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] dark:bg-input/30"
           :aria-invalid="required && !modelValue ? 'true' : undefined"
         >
           <span class="truncate">{{ selectedLabel }}</span>

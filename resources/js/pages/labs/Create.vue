@@ -10,6 +10,7 @@ import { SearchSelectOrAdd } from '@/components/ui/select'
 import InputError from '@/components/InputError.vue'
 import { Form } from '@inertiajs/vue3'
 import { index, store } from '@/routes/labs'
+import Heading from '@/components/Heading.vue'
 
 type Panel = { id: number; name: string }
 
@@ -52,15 +53,15 @@ async function handleAddPanel(q: string): Promise<void>
 
     <div class="mb-4">
       <Link :href="index().url">
-        <Button variant="ghost">Back</Button>
+        <Button>Back</Button>
       </Link>
     </div>
 
-    <div class="flex items-center mb-4">
-      <HeadingSmall title="Add Lab Run" description="Record a new lab run" />
+    <div class="mb-4 pt-4">
+      <Heading title="Add Lab Run" description="Record a new lab run" />
     </div>
 
-    <div class="rounded-lg border p-4 max-w-lg space-y-4">
+    <div class="rounded-lg border py-6 px-4 max-w-full space-y-4">
       <Form
         v-bind="{ ...store.form(), action: store().url, method: store().method }"
         #default="{ errors, processing }"
@@ -92,12 +93,8 @@ async function handleAddPanel(q: string): Promise<void>
             <InputError class="mt-1" :message="errors.run_at_local" />
           </div>
 
-          <div class="flex items-center gap-3">
-            <Link :href="index().url">
-              <Button type="button" variant="ghost">Back</Button>
-            </Link>
+          <div class="flex items-center justify-end gap-3 mt-8">
             <Button type="submit" :disabled="processing">{{ processing ? 'Saving…' : 'Save' }}</Button>
-            <a :href="index().url" class="text-sm text-muted-foreground">Cancel</a>
           </div>
         </div>
       </Form>

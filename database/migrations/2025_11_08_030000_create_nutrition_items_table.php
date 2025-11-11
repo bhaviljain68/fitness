@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,22 +10,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('items', function (Blueprint $table): void
+        Schema::create('nutrition_items', function (Blueprint $table): void
         {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-            $table->string('type')->default('supplement'); // supplement|medication|nutrition
+            $table->string('nutrition_item_type')->default('supplement'); // supplement|medication|nutrition
             $table->text('notes')->nullable();
             $table->timestampsTz();
 
-            $table->index(['user_id', 'type']);
+            $table->index(['user_id', 'nutrition_item_type']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('items');
+        Schema::dropIfExists('nutrition_items');
     }
 };
-

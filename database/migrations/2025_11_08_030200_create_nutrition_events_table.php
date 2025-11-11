@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,12 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('instances', function (Blueprint $table): void
+        Schema::create('nutrition_events', function (Blueprint $table): void
         {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('item_id')->constrained('items')->cascadeOnDelete();
-            $table->foreignId('schedule_id')->nullable()->constrained('schedules')->nullOnDelete();
+            $table->foreignId('nutrition_item_id')->constrained('nutrition_items')->cascadeOnDelete();
+            $table->foreignId('nutrition_schedule_id')->nullable()->constrained('nutrition_schedules')->nullOnDelete();
             $table->timestampTz('scheduled_at');
             $table->string('status')->default('pending'); // pending|taken|snoozed|skipped
             $table->timestampsTz();
@@ -26,7 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('instances');
+        Schema::dropIfExists('nutrition_events');
     }
 };
-

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,12 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('logs', function (Blueprint $table): void
+        Schema::create('nutrition_event_logs', function (Blueprint $table): void
         {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('instance_id')->constrained('instances')->cascadeOnDelete();
-            $table->string('action'); // taken|snooze|skip
+            $table->foreignId('nutrition_event_id')->constrained('nutrition_events')->cascadeOnDelete();
+            $table->string('nutrition_action'); // taken|snooze|skip
             $table->timestampTz('acted_at');
             $table->json('meta')->nullable();
             $table->timestampsTz();
@@ -25,7 +26,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('logs');
+        Schema::dropIfExists('nutrition_event_logs');
     }
 };
-

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "C:\\Users\\Bhavil\\.config\\herd\\bin\\php84\\php.exe",
+      "args": [
+        "d:\\coding\\projects\\fitness\\artisan",
+        "boost:mcp"
+      ],
+      "cwd": "d:\\coding\\projects\\fitness",
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "MCP_LOG_LEVEL": "debug"
+      }
+    }
+  }
+}

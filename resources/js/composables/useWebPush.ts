@@ -26,50 +26,129 @@ function base64UrlToUint8Array(base64UrlString: string): Uint8Array
     return outputArray
 }
 
-function getCookie(name: string): string | null
+let csrfTokenCache: string | null = null
+
+function readMetaCsrf(): string | null
 {
-    const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.$?*|{}()\[\]\\\/\+^]/g, '\\$&') + '=([^;]*)'))
-    return match ? decodeURIComponent(match[1]) : null
+    const meta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null
+    return meta?.content ?? null
 }
 
 function getCsrfToken(): string | null
 {
-    const cookie = getCookie('XSRF-TOKEN')
-    if (cookie) return cookie
-    const meta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null
-    return meta?.content ?? null
+    if (csrfTokenCache) return csrfTokenCache
+    csrfTokenCache = readMetaCsrf()
+    return csrfTokenCache
+}
+
+function hasSessionCookie(): boolean
+{
+    return document.cookie.includes('laravel_session=')
+}
+
+async function ensureSessionEstablished(): Promise<void>
+{
+    if (hasSessionCookie())
+    {
+        return
+    }
+    try
+    {
+        await fetch('/csrf/ping', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+            },
+            cache: 'no-store',
+        })
+        // Refresh CSRF token from server
+        const res = await fetch('/csrf/token', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+            },
+            cache: 'no-store',
+        })
+        if (res.ok)
+        {
+            const data = await res.json().catch(() => null) as { token?: string } | null
+            if (data?.token)
+            {
+                csrfTokenCache = data.token
+            }
+        }
+    }
+    catch (e)
+    {
+        console.warn('[csrf] ensureSessionEstablished failed', e)
+    }
 }
 
 async function postJson(url: string, body: unknown): Promise<Response>
 {
     const csrf = getCsrfToken()
-    return fetch(url, {
+    const doFetch = () => fetch(url, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
-            ...(csrf ? { 'X-XSRF-TOKEN': csrf, 'X-CSRF-TOKEN': csrf } : {}),
+            ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
         },
         credentials: 'same-origin',
         body: JSON.stringify(body),
     })
+    let res = await doFetch()
+    if (res.status === 419 || res.status === 401)
+    {
+        console.warn('[csrf] POST got', res.status, '— retrying after session warmup')
+        await ensureSessionEstablished()
+        // refresh header closure by re-reading token
+        res = await doFetch()
+        if (res.status === 419)
+        {
+            // One more fallback: try without cached token, re-read meta
+            csrfTokenCache = readMetaCsrf()
+            res = await doFetch()
+        }
+    }
+    return res
 }
 
 async function deleteJson(url: string, body: unknown): Promise<Response>
 {
     const csrf = getCsrfToken()
-    return fetch(url, {
+    const doFetch = () => fetch(url, {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
-            ...(csrf ? { 'X-XSRF-TOKEN': csrf, 'X-CSRF-TOKEN': csrf } : {}),
+            ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
         },
         credentials: 'same-origin',
         body: JSON.stringify(body),
     })
+    let res = await doFetch()
+    if (res.status === 419 || res.status === 401)
+    {
+        console.warn('[csrf] DELETE got', res.status, '— retrying after session warmup')
+        await ensureSessionEstablished()
+        res = await doFetch()
+        if (res.status === 419)
+        {
+            csrfTokenCache = readMetaCsrf()
+            res = await doFetch()
+        }
+    }
+    return res
 }
 
 export function useWebPush()
@@ -227,5 +306,5 @@ export function useWebPush()
         }
     }
 
-    return { subscribe, unsubscribe, ensurePermission, isSupported, isSubscribed }
+    return { subscribe, unsubscribe, ensurePermission, isSupported, isSubscribed, ensureSessionEstablished }
 }

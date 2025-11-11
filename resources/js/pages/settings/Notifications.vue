@@ -17,11 +17,12 @@ const breadcrumbItems: BreadcrumbItem[] = [
 
 const enabled = ref(false)
 const loading = ref(false)
-const { subscribe, unsubscribe, ensurePermission, isSupported, isSubscribed } = useWebPush()
+const { subscribe, unsubscribe, ensurePermission, isSupported, isSubscribed, ensureSessionEstablished } = useWebPush()
 const { success, error, info } = useToast()
 
 onMounted(async () =>
 {
+  await ensureSessionEstablished()
   const sub = await isSubscribed()
   const regs = await navigator.serviceWorker.getRegistrations().catch(() => [])
   console.log('[push] mounted: isSubscribed =', sub, 'registrations =', regs.map(r => r.scope))
