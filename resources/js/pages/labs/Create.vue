@@ -21,6 +21,29 @@ const nowLocal = new Date()
   .toISOString()
   .slice(0, 16) // yyyy-mm-ddThh:mm for datetime-local
 
+async function handleAddPanel(q: string): Promise<void>
+{
+  try
+  {
+    const token = (document.querySelector('meta[name=csrf-token]') as HTMLMetaElement | null)?.content
+    const res = await fetch('/labs/panels', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token ?? '' },
+      body: JSON.stringify({ name: q }),
+    })
+    if (res.ok)
+    {
+      const data = await res.json() as { id: number; name: string }
+      localPanels.value.push({ id: data.id, name: data.name })
+      selectedPanelId.value = data.id
+    }
+  }
+  catch (e)
+  {
+    console.error('[labs] create panel failed', e)
+  }
+}
+
 </script>
 
 <template>
@@ -52,21 +75,7 @@ const nowLocal = new Date()
               placeholder="Search panels..."
               add-label="Create"
               required
-              @add="async (q) => {
-                try {
-                  const token = (document.querySelector('meta[name=csrf-token]') as HTMLMetaElement)?.content
-                  const res = await fetch('/labs/panels', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token ?? '' },
-                    body: JSON.stringify({ name: q }),
-                  })
-                  if (res.ok) {
-                    const data = await res.json()
-                    localPanels.value.push({ id: data.id, name: data.name })
-                    selectedPanelId.value = data.id
-                  }
-                } catch (e) { console.error('[labs] create panel failed', e) }
-              }
+              @add="handleAddPanel"
             />
             <InputError class="mt-1" :message="errors.lab_panel_id" />
           </div>
