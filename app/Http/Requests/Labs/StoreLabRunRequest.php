@@ -8,6 +8,14 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreLabRunRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $panel = $this->input('lab_panel_id');
+        if ($panel === '' || $panel === 'null') {
+            $this->merge(['lab_panel_id' => null]);
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */

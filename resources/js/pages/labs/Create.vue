@@ -5,7 +5,7 @@ import HeadingSmall from '@/components/HeadingSmall.vue'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
+import { SelectMenu } from '@/components/ui/select'
 import InputError from '@/components/InputError.vue'
 import { Form } from '@inertiajs/vue3'
 import { index, store } from '@/routes/labs'
@@ -36,7 +36,7 @@ const nowLocal = new Date()
         <div class="space-y-4">
           <div>
             <Label for="lab_panel_id">Panel (optional)</Label>
-            <Select name="lab_panel_id" :options="panels.map(p => ({ value: p.id, label: p.name }))" placeholder="— None —" />
+            <SelectMenu name="lab_panel_id" :options="panels.map(p => ({ value: p.id, label: p.name }))" placeholder="— None —" />
             <InputError class="mt-1" :message="errors.lab_panel_id" />
           </div>
 
@@ -53,6 +53,9 @@ const nowLocal = new Date()
           </div>
 
           <div class="flex items-center gap-3">
+            <Link :href="index().url">
+              <Button type="button" variant="ghost">Back</Button>
+            </Link>
             <Button type="submit" :disabled="processing">{{ processing ? 'Saving…' : 'Save' }}</Button>
             <a :href="index().url" class="text-sm text-muted-foreground">Cancel</a>
           </div>
